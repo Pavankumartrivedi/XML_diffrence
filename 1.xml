@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<POWERCENTER>
+  <FOLDER name="Integration" version="101.0">
+    <MAPPING name="ComplexMap">
+      <TRANSFORMATION name="SrcQual" type="SOURCEQUALIFIER">
+        <FILTER condition="salary > 50000"/>
+        <USER_DEFINED_JOIN>dept.dept_id = emp.dept_id</USER_DEFINED_JOIN>
+        <SQL_QUERY>SELECT * FROM emp INNER JOIN dept ON emp.dept_id=dept.dept_id</SQL_QUERY>
+        <FIELD name="emp_id" datatype="integer"/>
+        <FIELD name="dept_id" datatype="integer"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Agg1" type="AGGREGATOR">
+        <GROUPBY>dept_id</GROUPBY>
+        <AGGREGATE name="Total_Salary" expression="SUM(salary)"/>
+        <FIELD name="sum_salary" datatype="decimal"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Router1" type="ROUTER">
+        <GROUP>Dept_IT: dept_name = 'IT'</GROUP>
+        <FIELD name="dept_name" datatype="string"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Joiner1" type="JOINER">
+        <JOIN_CONDITION>emp_id = mgr_id</JOIN_CONDITION>
+        <JOIN_TYPE>normal</JOIN_TYPE>
+        <FIELD name="mgr_id" datatype="integer"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Ranker1" type="RANK">
+        <RANK_PORT>salary</RANK_PORT>
+        <TOP_N>2</TOP_N>
+        <SORT_DIRECTION>DESC</SORT_DIRECTION>
+        <FIELD name="rank" datatype="integer"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="XmlSrcQual1" type="XMLSOURCEQUALIFIER">
+        <PORTS>emp_id, xml_field1</PORTS>
+        <XML_SCHEMA>myschema.xsd</XML_SCHEMA>
+        <FIELD name="xml_field1" datatype="string"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="TransCtrl" type="TRANSACTIONCONTROL">
+        <EXPRESSION>flag='N'</EXPRESSION>
+        <FIELD name="flag" datatype="string"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Lookup1" type="LOOKUP">
+        <LOOKUP_TABLE>LKP_DEPT</LOOKUP_TABLE>
+        <LOOKUP_TYPE>CONNECTED</LOOKUP_TYPE>
+        <LOOKUP_CONDITION>dept_id = department_id</LOOKUP_CONDITION>
+        <FIELD name="department_id" datatype="integer"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Normalizer1" type="NORMALIZER">
+        <NORMALIZER_PORTS>emp_name,dept_name</NORMALIZER_PORTS>
+        <FIELD name="norm_emp_name" datatype="string"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Java1" type="JAVA">
+        <JAVA_CODE>return input.length();</JAVA_CODE>
+        <FIELD name="calc_len" datatype="integer"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Sql1" type="SQL">
+        <SQL_QUERY>SELECT count(*) FROM emp</SQL_QUERY>
+        <FIELD name="emp_count" datatype="integer"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Expr1" type="EXPRESSION">
+        <EXPRESSION>salary * 0.2</EXPRESSION>
+        <FIELD name="bonus" datatype="decimal"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="AppSrcQual1" type="APPLICATIONSOURCEQUALIFIER">
+        <PROPERTIES>batch_size=1000</PROPERTIES>
+        <FIELD name="app_data" datatype="string"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Custom1" type="CUSTOM">
+        <DLL>customAgg.dll</DLL>
+        <PROCEDURE>agg_func</PROCEDURE>
+        <FIELD name="custom_out" datatype="decimal"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="DataMasking1" type="DATAMASKING">
+        <MASK_RULES>ssn:randomize</MASK_RULES>
+        <FIELD name="ssn" datatype="string"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="ExtProc1" type="EXTERNALPROCEDURE">
+        <PROCEDURE_REF>usp_validate</PROCEDURE_REF>
+        <FIELD name="val" datatype="integer"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Filter1" type="FILTER">
+        <FILTER condition="hire_date > '2020-01-01'"/>
+        <FIELD name="hire_date" datatype="date"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Http1" type="HTTP">
+        <URL>https://api.example.com/data</URL>
+        <PORT>443</PORT>
+        <FIELD name="http_id" datatype="string"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Input1" type="INPUT">
+        <FIELD name="input_col" datatype="integer"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Output1" type="OUTPUT">
+        <FIELD name="out_val" datatype="string"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="SeqGen1" type="SEQUENCEGENERATOR">
+        <START_VALUE>100</START_VALUE>
+        <INCREMENT_BY>10</INCREMENT_BY>
+        <RESET>FALSE</RESET>
+        <FIELD name="seq" datatype="integer"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Sorter1" type="SORTER">
+        <SORT_KEY>emp_id</SORT_KEY>
+        <ORDER>ASC</ORDER>
+        <DISTINCT>NO</DISTINCT>
+        <FIELD name="emp_id" datatype="integer"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="StoredProc1" type="STOREDPROCEDURE">
+        <PROCEDURE_NAME>sp_update</PROCEDURE_NAME>
+        <PARAMETERS>@p1 int</PARAMETERS>
+        <FIELD name="param1" datatype="integer"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Union1" type="UNION">
+        <GROUPS>g1,g2</GROUPS>
+        <FIELD name="union_col" datatype="string"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="Unstructured1" type="UNSTRUCTUREDDATA">
+        <DATA_DEF>document, blob</DATA_DEF>
+        <FIELD name="doc" datatype="blob"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="UpdStrat1" type="UPDATESTRATEGY">
+        <STRATEGY>dd_insert</STRATEGY>
+        <FIELD name="up_flag" datatype="string"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="XmlGen1" type="XMLGENERATOR">
+        <OUTPUT_SCHEMA>outschema.xsd</OUTPUT_SCHEMA>
+        <FIELD name="xml_out" datatype="string"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="XmlParser1" type="XMLPARSER">
+        <XML_SCHEMA>schema.xsd</XML_SCHEMA>
+        <PARSE_RULES>rule1</PARSE_RULES>
+        <FIELD name="xml_in" datatype="string"/>
+      </TRANSFORMATION>
+      <TRANSFORMATION name="B2BTrans1" type="B2B">
+        <PARTNERS>ACME,CORP</PARTNERS>
+        <MESSAGE_TYPE>Invoice</MESSAGE_TYPE>
+        <PROCESSING_OPTIONS>validate,onErrorSkip</PROCESSING_OPTIONS>
+        <FIELD name="b2b_id" datatype="string"/>
+      </TRANSFORMATION>
+    </MAPPING>
+  </FOLDER>
+</POWERCENTER>
